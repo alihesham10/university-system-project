@@ -1,7 +1,9 @@
+import React from 'react';
+import StudentDashboard from './components/StudentDashboard';
+
+
 function App() {
-  return (
-    <h1>Welcome to GUC SE Project 🚀</h1>
-  );
+  return <StudentDashboard />;
 }
 
 export default App;
