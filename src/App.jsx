@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import StudentDashboard from "./components/StudentDashboard";
 import EmployerDashboard from "./components/EmployerDashboard";
 import InstructorDashboard from "./components/InstructorDashboard";
+import AdminDashboard from "./components/AdminDashboard";
 
 function App() {
   const [role, setRole] = useState("");
@@ -10,6 +11,7 @@ function App() {
   if (role === "student") return <StudentDashboard />;
   if (role === "employer") return <EmployerDashboard />;
   if (role === "instructor") return <InstructorDashboard />;
+  if (role === "admin") return <AdminDashboard />;
 
   return (
     <div style={styles.container}>
@@ -20,22 +22,28 @@ function App() {
       </div>
 
       <div style={styles.rolesGrid}>
-        <button style={{ ...styles.roleCard, borderTop: '4px solid #3b82f6' }} onClick={() => setRole("student")}>
+        <button style={{ ...styles.roleCard, borderTop: "4px solid #3b82f6" }} onClick={() => setRole("student")}>
           <div style={styles.roleIcon}>🎒</div>
           <h3 style={styles.roleTitle}>Student</h3>
           <p style={styles.roleDesc}>Manage projects, apply for internships, and explore portfolios</p>
         </button>
 
-        <button style={{ ...styles.roleCard, borderTop: '4px solid #10b981' }} onClick={() => setRole("employer")}>
+        <button style={{ ...styles.roleCard, borderTop: "4px solid #10b981" }} onClick={() => setRole("employer")}>
           <div style={styles.roleIcon}>🏢</div>
           <h3 style={styles.roleTitle}>Employer</h3>
           <p style={styles.roleDesc}>Post internships, review applicants, and discover student talent</p>
         </button>
 
-        <button style={{ ...styles.roleCard, borderTop: '4px solid #8b5cf6' }} onClick={() => setRole("instructor")}>
+        <button style={{ ...styles.roleCard, borderTop: "4px solid #8b5cf6" }} onClick={() => setRole("instructor")}>
           <div style={styles.roleIcon}>🎓</div>
           <h3 style={styles.roleTitle}>Instructor</h3>
           <p style={styles.roleDesc}>Review student projects, provide feedback, and manage courses</p>
+        </button>
+
+        <button style={{ ...styles.roleCard, borderTop: "4px solid #6366f1" }} onClick={() => setRole("admin")}>
+          <div style={styles.roleIcon}>🛡️</div>
+          <h3 style={styles.roleTitle}>Admin</h3>
+          <p style={styles.roleDesc}>Manage users, courses, employers, and platform settings</p>
         </button>
       </div>
     </div>
@@ -79,10 +87,10 @@ const styles = {
     gap: 20,
     flexWrap: "wrap",
     justifyContent: "center",
-    maxWidth: 800,
+    maxWidth: 900,
   },
   roleCard: {
-    width: 220,
+    width: 200,
     padding: "24px 20px",
     border: "1px solid #e2e8f0",
     borderRadius: 16,
