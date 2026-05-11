@@ -1590,8 +1590,12 @@ export default function StudentDashboard({ currentUser, onLogout })  {
                 <option value="">All Courses</option>
                 {allCourses.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
               </select>
-              <input style={{ ...styles.input, flex: 1, marginBottom: 0 }} placeholder="Filter by instructor name..." value={projectInstructorFilter} onChange={e => setProjectInstructorFilter(e.target.value)} />
-              <input type="date" style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectDateFilter} onChange={e => setProjectDateFilter(e.target.value)} />
+              <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectInstructorFilter} onChange={e => setProjectInstructorFilter(e.target.value)}>
+                <option value="">All Instructors</option>
+                {initialInstructors.map(ins => (
+                <option key={ins.email} value={`${ins.firstName} ${ins.lastName}`}>{ins.firstName} {ins.lastName}</option>
+                ))}
+              </select>              <input type="date" style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectDateFilter} onChange={e => setProjectDateFilter(e.target.value)} />
               <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectSortBy} onChange={e => setProjectSortBy(e.target.value)}>
                 <option value="date">Sort by Date (newest)</option>
                 <option value="rating">Sort by Rating (highest)</option>
