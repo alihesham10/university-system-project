@@ -6,21 +6,64 @@ import React, { useState } from 'react';
 const initialEmployers = [
   {
     id: 'e1', companyName: 'Google', email: 'google@gmail.com', password: '123456',
-    role: 'employer', biography: 'Tech Company leading innovation.', address: 'Cairo Festival City',
-    contact: '+20 111111111', locationLink: 'https://maps.google.com/?q=Google+Egypt',
-    taxFile: 'tax_google.pdf', logo: null, status: 'approved', isActive: true,
-    favoriteProjects: [], favoritePortfolios: [],
+    role: 'employer', biography: 'Tech Company leading innovation in AI and cloud computing.',
+    address: 'Cairo Festival City, New Cairo', contact: '+20 111111111',
+    locationLink: 'https://maps.google.com/?q=Google+Egypt', taxFile: 'tax_google.pdf', logo: null,
+    status: 'approved', isActive: true,
+    favoriteProjects: ['p1', 'p2', 'p5', 'p6', 'p8'], favoritePortfolios: ['u1', 'u4', 'u7'],
   },
   {
-    id: 'e2', companyName: 'StartupX', email: 'startupx@example.com', password: '123',
-    role: 'employer', biography: 'AI startup building the future.', address: 'Smart Village, Giza',
-    contact: '+20 222222222', locationLink: '', taxFile: 'tax_startupx.pdf', logo: null,
-    status: 'pending', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+    id: 'e2', companyName: 'Instabug', email: 'instabug@instabug.com', password: '123',
+    role: 'employer', biography: 'Mobile debugging and performance monitoring platform.',
+    address: 'Maadi, Cairo', contact: '+20 222222222', locationLink: '', taxFile: 'tax_instabug.pdf', logo: null,
+    status: 'approved', isActive: true, favoriteProjects: ['p3', 'p7'], favoritePortfolios: ['u2', 'u5'],
   },
   {
     id: 'e3', companyName: 'Microsoft Egypt', email: 'ms@microsoft.com', password: 'ms123',
-    role: 'employer', biography: 'Global tech company, Egyptian hub.', address: 'Nasr City, Cairo',
-    contact: '+20 333333333', locationLink: '', taxFile: 'tax_microsoft.pdf', logo: null,
+    role: 'employer', biography: 'Global tech company, Egyptian hub for development.',
+    address: 'Nasr City, Cairo', contact: '+20 333333333', locationLink: '', taxFile: 'tax_microsoft.pdf', logo: null,
+    status: 'approved', isActive: true, favoriteProjects: ['p4', 'p9'], favoritePortfolios: ['u3', 'u8'],
+  },
+  {
+    id: 'e4', companyName: 'Valeo', email: 'valeo@valeo.com', password: '123',
+    role: 'employer', biography: 'Automotive tech and embedded systems leader.',
+    address: '6th October City', contact: '+20 44444444', locationLink: '', taxFile: 'tax_valeo.pdf', logo: null,
+    status: 'approved', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+  },
+  {
+    id: 'e5', companyName: 'Vodafone Egypt', email: 'vodafone@vodafone.com', password: '123',
+    role: 'employer', biography: 'Telecommunications giant with digital services.',
+    address: 'Smart Village, Giza', contact: '+20 55555555', locationLink: '', taxFile: 'tax_vodafone.pdf', logo: null,
+    status: 'pending', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+  },
+  {
+    id: 'e6', companyName: 'Orange Egypt', email: 'orange@orange.com', password: '123',
+    role: 'employer', biography: 'Telecom and digital transformation.',
+    address: 'Cairo', contact: '+20 66666666', locationLink: '', taxFile: 'tax_orange.pdf', logo: null,
+    status: 'approved', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+  },
+  {
+    id: 'e7', companyName: 'Talabat', email: 'talabat@talabat.com', password: '123',
+    role: 'employer', biography: 'Food delivery and logistics platform.',
+    address: 'New Cairo', contact: '+20 77777777', locationLink: '', taxFile: 'tax_talabat.pdf', logo: null,
+    status: 'approved', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+  },
+  {
+    id: 'e8', companyName: 'Careem', email: 'careem@careem.com', password: '123',
+    role: 'employer', biography: 'Ride-hailing and delivery services.',
+    address: 'DIFC, Cairo', contact: '+20 88888888', locationLink: '', taxFile: 'tax_careem.pdf', logo: null,
+    status: 'pending', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+  },
+  {
+    id: 'e9', companyName: 'Swvl', email: 'swvl@swvl.com', password: '123',
+    role: 'employer', biography: 'Mass transit and bus sharing platform.',
+    address: 'Cairo', contact: '+20 99999999', locationLink: '', taxFile: 'tax_swvl.pdf', logo: null,
+    status: 'pending', isActive: true, favoriteProjects: [], favoritePortfolios: [],
+  },
+  {
+    id: 'e10', companyName: 'IBM Egypt', email: 'ibm@ibm.com', password: '123',
+    role: 'employer', biography: 'IT consulting and enterprise solutions.',
+    address: 'Smart Village, Giza', contact: '+20 101010101', locationLink: '', taxFile: 'tax_ibm.pdf', logo: null,
     status: 'approved', isActive: true, favoriteProjects: [], favoritePortfolios: [],
   },
 ];
@@ -30,48 +73,129 @@ const allCourses = [
   { id: 'c2', code: 'CSEN704', name: 'Advanced Programming' },
   { id: 'c3', code: 'CSEN606', name: 'Data Visualization' },
   { id: 'c4', code: 'CSEN501', name: 'Web Development' },
-  { id: 'c5', code: 'BP000', name: 'Bachelor Project' },
+  { id: 'c5', code: 'CSEN502', name: 'Mobile Development' },
+  { id: 'c6', code: 'CSEN503', name: 'Database Systems' },
+  { id: 'c7', code: 'CSEN504', name: 'Machine Learning' },
+  { id: 'c8', code: 'CSEN505', name: 'Computer Networks' },
+  { id: 'c9', code: 'CSEN506', name: 'Operating Systems' },
+  { id: 'c10', code: 'BP000', name: 'Bachelor Project' },
 ];
 
 const initialStudents = [
+  // Computer Science (6)
   { id: 'u1', firstName: 'Mariam', lastName: 'Khalil', email: 'mariam.khalil@guc.edu.eg', major: 'Computer Science', skills: ['React', 'Java', 'Python'], linkedinLink: 'https://linkedin.com/in/mariam', profilePicture: '', completedInternships: [] },
-  { id: 'u2', firstName: 'Omar', lastName: 'Tarek', email: 'omar.tarek@guc.edu.eg', major: 'Mechatronics', skills: ['C++', 'ROS'], linkedinLink: '', profilePicture: '', completedInternships: [] },
-  { id: 'u3', firstName: 'Laila', lastName: 'Said', email: 'laila.said@guc.edu.eg', major: 'CS', skills: ['UI/UX'], linkedinLink: '', profilePicture: '', completedInternships: [] },
-  { id: 'u4', firstName: 'Youssef', lastName: 'Emad', email: 'youssef.emad@guc.edu.eg', major: 'Data Science', skills: ['Python', 'Pandas', 'SQL'], linkedinLink: '', profilePicture: '', completedInternships: [] },
-  { id: 'u5', firstName: 'Nour', lastName: 'Hassan', email: 'nour.hassan@guc.edu.eg', major: 'CS', skills: ['Flutter', 'Firebase'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u2', firstName: 'Ahmed', lastName: 'Ali', email: 'ahmed.ali@guc.edu.eg', major: 'Computer Science', skills: ['Java', 'Spring'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u3', firstName: 'Sara', lastName: 'Hassan', email: 'sara.hassan@guc.edu.eg', major: 'Computer Science', skills: ['Python', 'Data Science'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u4', firstName: 'Mostafa', lastName: 'Ibrahim', email: 'mostafa.ibrahim@guc.edu.eg', major: 'Computer Science', skills: ['C++', 'Embedded'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u5', firstName: 'Nada', lastName: 'Sherif', email: 'nada.sherif@guc.edu.eg', major: 'Computer Science', skills: ['UI/UX', 'Figma'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u6', firstName: 'Omar', lastName: 'Tarek', email: 'omar.tarek@guc.edu.eg', major: 'Computer Science', skills: ['React', 'Node.js'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  // Mechatronics (6)
+  { id: 'u7', firstName: 'Laila', lastName: 'Said', email: 'laila.said@guc.edu.eg', major: 'Mechatronics', skills: ['C++', 'ROS'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u8', firstName: 'Youssef', lastName: 'Emad', email: 'youssef.emad@guc.edu.eg', major: 'Mechatronics', skills: ['Python', 'MATLAB'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u9', firstName: 'Nour', lastName: 'Hassan', email: 'nour.hassan@guc.edu.eg', major: 'Mechatronics', skills: ['SolidWorks', 'PLC'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u10', firstName: 'Karim', lastName: 'Adel', email: 'karim.adel@guc.edu.eg', major: 'Mechatronics', skills: ['C#', 'Unity'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u11', firstName: 'Menna', lastName: 'Tamer', email: 'menna.tamer@guc.edu.eg', major: 'Mechatronics', skills: ['ROS', 'Gazebo'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u12', firstName: 'Saif', lastName: 'El-Din', email: 'saif.el-din@guc.edu.eg', major: 'Mechatronics', skills: ['PCB Design'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  // Electronics (6)
+  { id: 'u13', firstName: 'Farida', lastName: 'Ayman', email: 'farida.ayman@guc.edu.eg', major: 'Electronics', skills: ['VHDL', 'FPGA'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u14', firstName: 'Omar', lastName: 'Hany', email: 'omar.hany@guc.edu.eg', major: 'Electronics', skills: ['Circuit Design'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u15', firstName: 'Laila', lastName: 'Nour', email: 'laila.nour@guc.edu.eg', major: 'Electronics', skills: ['Embedded C', 'STM32'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u16', firstName: 'Khaled', lastName: 'Hassan', email: 'khaled.hassan@guc.edu.eg', major: 'Electronics', skills: ['PCB', 'Altium'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u17', firstName: 'Eman', lastName: 'Adel', email: 'eman.adel@guc.edu.eg', major: 'Electronics', skills: ['Matlab', 'Signal Processing'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u18', firstName: 'Ammar', lastName: 'Yasser', email: 'ammar.yasser@guc.edu.eg', major: 'Electronics', skills: ['Arduino', 'IoT'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  // Industrial (6)
+  { id: 'u19', firstName: 'Salma', lastName: 'Ahmed', email: 'salma.ahmed@guc.edu.eg', major: 'Industrial', skills: ['Supply Chain', 'SAP'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u20', firstName: 'Rana', lastName: 'Hany', email: 'rana.hany@guc.edu.eg', major: 'Industrial', skills: ['Lean Six Sigma'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u21', firstName: 'Seif', lastName: 'Ali', email: 'seif.ali@guc.edu.eg', major: 'Industrial', skills: ['Production Planning', 'ERP'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u22', firstName: 'Mayar', lastName: 'Nabil', email: 'mayar.nabil@guc.edu.eg', major: 'Industrial', skills: ['Operations Research'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u23', firstName: 'Yassin', lastName: 'Ibrahim', email: 'yassin.ibrahim@guc.edu.eg', major: 'Industrial', skills: ['Quality Control'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u24', firstName: 'Heba', lastName: 'Sherif', email: 'heba.sherif@guc.edu.eg', major: 'Industrial', skills: ['Safety Management'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  // Business Informatics (6)
+  { id: 'u25', firstName: 'Mariam', lastName: 'Adel', email: 'mariam.adel@guc.edu.eg', major: 'Business Informatics', skills: ['SQL', 'Tableau'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u26', firstName: 'Ahmed', lastName: 'Said', email: 'ahmed.said@guc.edu.eg', major: 'Business Informatics', skills: ['ERP', 'SAP'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u27', firstName: 'Nada', lastName: 'Ali', email: 'nada.ali@guc.edu.eg', major: 'Business Informatics', skills: ['Python', 'Data Analysis'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u28', firstName: 'George', lastName: 'Magdy', email: 'george.magdy@guc.edu.eg', major: 'Business Informatics', skills: ['Power BI', 'Excel'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u29', firstName: 'Magy', lastName: 'Ashraf', email: 'magy.ashraf@guc.edu.eg', major: 'Business Informatics', skills: ['CRM', 'Salesforce'], linkedinLink: '', profilePicture: '', completedInternships: [] },
+  { id: 'u30', firstName: 'Fady', lastName: 'Samy', email: 'fady.samy@guc.edu.eg', major: 'Business Informatics', skills: ['Blockchain'], linkedinLink: '', profilePicture: '', completedInternships: [] },
 ];
 
 const initialInstructors = [
-  { id: 'ins1', firstName: 'Ahmed', lastName: 'Hassan', email: 'ahmed.hassan@guc.edu.eg', biography: 'PhD in CS from MIT.', researchInterests: 'AI, ML', educationBackground: 'PhD CS MIT', linkedCourses: ['c1', 'c5'] },
-  { id: 'ins2', firstName: 'Mona', lastName: 'Lotfy', email: 'mona.lotfy@guc.edu.eg', biography: 'Expert in HCI.', researchInterests: 'HCI, UI/UX', educationBackground: 'MSc HCI UCL', linkedCourses: ['c4', 'c5'] },
-  { id: 'ins3', firstName: 'Karim', lastName: 'Nabil', email: 'karim.nabil@guc.edu.eg', biography: 'Embedded systems.', researchInterests: 'IoT', educationBackground: 'MSc TU Berlin', linkedCourses: ['c5'] },
+  { id: 'ins1', firstName: 'Ahmed', lastName: 'Hassan', email: 'ahmed.hassan@guc.edu.eg', biography: 'PhD in CS from MIT. Expert in AI and software engineering.', researchInterests: 'AI, ML', educationBackground: 'PhD CS MIT', linkedCourses: ['c1', 'c5', 'c6', 'c7'] },
+  { id: 'ins2', firstName: 'Mona', lastName: 'Lotfy', email: 'mona.lotfy@guc.edu.eg', biography: 'Expert in HCI and web technologies.', researchInterests: 'HCI, UI/UX', educationBackground: 'MSc HCI UCL', linkedCourses: ['c4', 'c5'] },
+  { id: 'ins3', firstName: 'Karim', lastName: 'Nabil', email: 'karim.nabil@guc.edu.eg', biography: 'Embedded systems and IoT specialist.', researchInterests: 'IoT', educationBackground: 'MSc TU Berlin', linkedCourses: ['c5', 'c8'] },
+  { id: 'ins4', firstName: 'Dina', lastName: 'Sherif', email: 'dina.sherif@guc.edu.eg', biography: 'Cloud computing expert.', researchInterests: 'Cloud, Distributed Systems', educationBackground: 'PhD U of Toronto', linkedCourses: ['c8', 'c9'] },
+  { id: 'ins5', firstName: 'Tamer', lastName: 'Adel', email: 'tamer.adel@guc.edu.eg', biography: 'Cybersecurity researcher.', researchInterests: 'Security, Cryptography', educationBackground: 'MSc Uni of Oxford', linkedCourses: ['c9'] },
+  { id: 'ins6', firstName: 'Ghada', lastName: 'Hany', email: 'ghada.hany@guc.edu.eg', biography: 'Machine learning lecturer.', researchInterests: 'Deep Learning', educationBackground: 'PhD Stanford', linkedCourses: ['c7', 'c10'] },
+  { id: 'ins7', firstName: 'Walid', lastName: 'Nabil', email: 'walid.nabil@guc.edu.eg', biography: 'Mobile development expert.', researchInterests: 'Flutter, React Native', educationBackground: 'MSc NTNU', linkedCourses: ['c5'] },
+  { id: 'ins8', firstName: 'Heba', lastName: 'Ibrahim', email: 'heba.ibrahim@guc.edu.eg', biography: 'Computer networks specialist.', researchInterests: 'Network Security', educationBackground: 'PhD Cairo University', linkedCourses: ['c8'] },
+  { id: 'ins9', firstName: 'Khaled', lastName: 'Ali', email: 'khaled.ali@guc.edu.eg', biography: 'Software engineering professor.', researchInterests: 'Agile, DevOps', educationBackground: 'MSc UBC', linkedCourses: ['c1', 'c2'] },
+  { id: 'ins10', firstName: 'Eman', lastName: 'Sherif', email: 'eman.sherif@guc.edu.eg', biography: 'Embedded systems and RTOS.', researchInterests: 'Embedded AI', educationBackground: 'PhD ASU', linkedCourses: ['c10'] },
 ];
 
 const initialProjects = [
-  { id: 'p1', title: 'DB Engine', description: 'A high-performance database engine', courseId: 'c1', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Public', languages: ['Java', 'SQL'], githubLink: 'https://github.com/mariam/db', creationDate: '2026-04-10', rating: 4.2, isFlagged: false, isActive: true, instructorComments: [], collaborators: [{ email: 'omar.tarek@guc.edu.eg', status: 'accepted' }], instructors: [{ email: 'ahmed.hassan@guc.edu.eg', status: 'accepted' }] },
-  { id: 'p2', title: 'Smart Robot', description: 'Autonomous navigation robot', courseId: 'c5', creator: 'omar.tarek@guc.edu.eg', visibility: 'Public', languages: ['Python', 'C++'], githubLink: '', creationDate: '2026-03-15', rating: 4.8, isFlagged: false, isActive: true, instructorComments: [{ id: 'com1', text: 'Excellent hardware integration!', author: 'ahmed.hassan@guc.edu.eg', date: '2026-04-01' }], collaborators: [], instructors: [] },
+  { id: 'p1', title: 'DB Engine', description: 'A high-performance database engine', courseId: 'c1', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Public', languages: ['Java', 'SQL'], githubLink: 'https://github.com/mariam/db', creationDate: '2026-04-10', rating: 4.2, isFlagged: false, isActive: true, instructorComments: [{ id: 'com1', text: 'Good work!', author: 'ahmed.hassan@guc.edu.eg', date: '2026-04-12' }], collaborators: [{ email: 'omar.tarek@guc.edu.eg', status: 'accepted' }], instructors: [{ email: 'ahmed.hassan@guc.edu.eg', status: 'accepted' }] },
+  { id: 'p2', title: 'Smart Robot', description: 'Autonomous navigation robot', courseId: 'c10', creator: 'omar.tarek@guc.edu.eg', visibility: 'Public', languages: ['Python', 'C++'], githubLink: '', creationDate: '2026-03-15', rating: 4.8, isFlagged: false, isActive: true, instructorComments: [{ id: 'com2', text: 'Excellent hardware integration!', author: 'ahmed.hassan@guc.edu.eg', date: '2026-04-01' }], collaborators: [], instructors: [] },
   { id: 'p3', title: 'E-Learning Platform', description: 'Online course management system', courseId: 'c2', creator: 'laila.said@guc.edu.eg', visibility: 'Public', languages: ['React', 'Node.js'], githubLink: 'https://github.com/laila/elearning', creationDate: '2026-02-20', rating: 4.5, isFlagged: false, isActive: true, instructorComments: [], collaborators: [], instructors: [] },
   { id: 'p4', title: 'COVID-19 Dashboard', description: 'Real-time data visualisation', courseId: 'c3', creator: 'youssef.emad@guc.edu.eg', visibility: 'Public', languages: ['Python', 'Dash'], githubLink: '', creationDate: '2026-01-05', rating: 3.9, isFlagged: true, isActive: false, instructorComments: [], collaborators: [], instructors: [] },
-  { id: 'p5', title: 'Fitness Tracker App', description: 'Mobile app for workouts', courseId: 'c5', creator: 'nour.hassan@guc.edu.eg', visibility: 'Public', languages: ['Flutter', 'Firebase'], githubLink: 'https://github.com/nour/fitness', creationDate: '2026-04-01', rating: 4.9, isFlagged: false, isActive: true, instructorComments: [], collaborators: [], instructors: [] },
+  { id: 'p5', title: 'Fitness Tracker App', description: 'Mobile app for workouts', courseId: 'c10', creator: 'nour.hassan@guc.edu.eg', visibility: 'Public', languages: ['Flutter', 'Firebase'], githubLink: 'https://github.com/nour/fitness', creationDate: '2026-04-01', rating: 4.9, isFlagged: false, isActive: true, instructorComments: [], collaborators: [], instructors: [] },
+  { id: 'p6', title: 'AI-Powered Code Reviewer', description: 'GPT-based code review tool', courseId: 'c7', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Public', languages: ['Python', 'OpenAI'], githubLink: 'https://github.com/mariam/code-reviewer', creationDate: '2026-03-01', rating: 4.9, isFlagged: false, isActive: true, instructorComments: [{ id: 'com3', text: 'Innovative idea!', author: 'ahmed.hassan@guc.edu.eg', date: '2026-03-10' }], collaborators: [{ email: 'ahmed.ali@guc.edu.eg', status: 'accepted' }], instructors: [{ email: 'ahmed.hassan@guc.edu.eg', status: 'accepted' }] },
+  { id: 'p7', title: 'Real-Time Chat App', description: 'WebSocket chat with React', courseId: 'c4', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Public', languages: ['React', 'Socket.io'], githubLink: 'https://github.com/mariam/chat', creationDate: '2026-02-10', rating: 4.7, isFlagged: false, isActive: true, instructorComments: [], collaborators: [{ email: 'youssef.emad@guc.edu.eg', status: 'accepted' }], instructors: [] },
+  { id: 'p8', title: 'Blockchain Voting System', description: 'Ethereum DApp', courseId: 'c6', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Private', languages: ['Solidity', 'Web3.js'], githubLink: 'https://github.com/mariam/blockchain-vote', creationDate: '2026-03-15', rating: 4.8, isFlagged: false, isActive: true, instructorComments: [{ id: 'com4', text: 'Smart contract logic is solid.', author: 'ahmed.hassan@guc.edu.eg', date: '2026-03-20' }], collaborators: [], instructors: [] },
+  { id: 'p9', title: 'Fitness Tracker Backend', description: 'REST API for fitness app', courseId: 'c10', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Public', languages: ['Node.js', 'MongoDB'], githubLink: 'https://github.com/mariam/fitness-api', creationDate: '2026-04-05', rating: 4.5, isFlagged: false, isActive: true, instructorComments: [], collaborators: [], instructors: [] },
+  { id: 'p10', title: 'Smart Home Dashboard', description: 'IoT dashboard for home automation', courseId: 'c8', creator: 'mariam.khalil@guc.edu.eg', visibility: 'Public', languages: ['React', 'MQTT'], githubLink: 'https://github.com/mariam/smart-home', creationDate: '2026-03-20', rating: 4.6, isFlagged: false, isActive: true, instructorComments: [{ id: 'com5', text: 'Great IoT integration.', author: 'heba.ibrahim@guc.edu.eg', date: '2026-03-25' }], collaborators: [], instructors: [] },
+  { id: 'p11', title: 'Inventory Management System', description: 'ERP module for warehouses', courseId: 'c1', creator: 'salma.ahmed@guc.edu.eg', visibility: 'Private', languages: ['Java', 'Spring', 'MySQL'], githubLink: '', creationDate: '2026-03-10', rating: 4.0, isFlagged: false, isActive: true, instructorComments: [{ id: 'com6', text: 'Good use of Spring Boot.', author: 'khaled.ali@guc.edu.eg', date: '2026-03-15' }], collaborators: [], instructors: [] },
+  { id: 'p12', title: 'Autonomous Drone Navigation', description: 'Simulation in Gazebo', courseId: 'c10', creator: 'saif.el-din@guc.edu.eg', visibility: 'Public', languages: ['Python', 'ROS'], githubLink: 'https://github.com/saif/drone', creationDate: '2026-02-01', rating: 4.7, isFlagged: false, isActive: true, instructorComments: [{ id: 'com7', text: 'Great simulation.', author: 'karim.nabil@guc.edu.eg', date: '2026-02-10' }], collaborators: [], instructors: [] },
+  { id: 'p13', title: 'Stock Market Predictor', description: 'ML-based stock forecasting', courseId: 'c7', creator: 'sara.hassan@guc.edu.eg', visibility: 'Public', languages: ['Python', 'TensorFlow'], githubLink: 'https://github.com/sara/stock-predictor', creationDate: '2026-04-12', rating: 4.3, isFlagged: false, isActive: true, instructorComments: [{ id: 'com8', text: 'Model accuracy can be improved.', author: 'ghada.hany@guc.edu.eg', date: '2026-04-15' }], collaborators: [], instructors: [] },
+  { id: 'p14', title: 'Library Management System', description: 'Web app for library', courseId: 'c1', creator: 'ahmed.ali@guc.edu.eg', visibility: 'Public', languages: ['PHP', 'MySQL'], githubLink: '', creationDate: '2026-01-20', rating: 3.8, isFlagged: false, isActive: true, instructorComments: [], collaborators: [], instructors: [] },
+  { id: 'p15', title: 'Medical Diagnosis Assistant', description: 'AI for symptom checking', courseId: 'c7', creator: 'nada.ali@guc.edu.eg', visibility: 'Public', languages: ['Python', 'Flask'], githubLink: 'https://github.com/nada/medical-assistant', creationDate: '2026-03-25', rating: 4.4, isFlagged: false, isActive: true, instructorComments: [], collaborators: [], instructors: [] },
 ];
 
 const initialInternships = [
-  { id: 'i1', employerId: 'e1', title: 'React Developer Intern', details: 'Build modern React UIs for Google products', skills: ['React', 'JavaScript'], languages: ['JavaScript', 'TypeScript'], duration: '3 months', deadline: '2026-06-01', datePosted: '2026-04-01', status: 'hiring', isArchived: false, applications: [{ id: 'app1', studentEmail: 'mariam.khalil@guc.edu.eg', status: 'accepted', date: '2026-04-05', coverLetter: 'I am a passionate React developer...' }] },
-  { id: 'i2', employerId: 'e1', title: 'Backend Engineer Intern', details: 'Build scalable microservices using Java and Spring', skills: ['Java', 'Spring', 'Kubernetes'], languages: ['Java', 'Python'], duration: '4 months', deadline: '2026-06-10', datePosted: '2026-04-10', status: 'hiring', isArchived: false, applications: [{ id: 'app2', studentEmail: 'omar.tarek@guc.edu.eg', status: 'pending', date: '2026-04-12', coverLetter: 'I am experienced in backend systems...' }] },
-  { id: 'i3', employerId: 'e3', title: 'Data Science Intern', details: 'Work on ML pipelines and data analysis', skills: ['Python', 'ML'], languages: ['Python', 'R'], duration: '6 months', deadline: '2026-05-30', datePosted: '2026-03-15', status: 'filled', isArchived: false, applications: [] },
-  { id: 'i4', employerId: 'e2', title: 'Mobile Dev Intern', details: 'Flutter mobile development', skills: ['Flutter', 'Firebase'], languages: ['Dart'], duration: '2 months', deadline: '2026-04-01', datePosted: '2026-03-01', status: 'filled', isArchived: true, applications: [] },
+  { id: 'i1', employerId: 'e1', title: 'React Developer Intern', details: 'Build modern React UIs for Google products including search and ads dashboards.', skills: ['React', 'JavaScript', 'TypeScript'], languages: ['JavaScript', 'TypeScript'], duration: '3 months', deadline: '2026-06-01', datePosted: '2026-04-01', status: 'hiring', isArchived: false, applications: [{ id: 'app1', studentEmail: 'mariam.khalil@guc.edu.eg', status: 'accepted', date: '2026-04-05', coverLetter: 'I am a passionate React developer with 2 years of experience.' }] },
+  { id: 'i2', employerId: 'e1', title: 'Backend Engineer Intern', details: 'Build scalable microservices using Java and Spring for Google Cloud.', skills: ['Java', 'Spring', 'Kubernetes'], languages: ['Java', 'Python'], duration: '4 months', deadline: '2026-06-10', datePosted: '2026-04-10', status: 'hiring', isArchived: false, applications: [{ id: 'app2', studentEmail: 'omar.tarek@guc.edu.eg', status: 'pending', date: '2026-04-12', coverLetter: 'I have backend experience with Spring Boot.' }] },
+  { id: 'i3', employerId: 'e1', title: 'Cloud Intern', details: 'Work on Google Cloud Platform (GCP) services and infrastructure.', skills: ['Google Cloud', 'Docker', 'Kubernetes'], languages: ['Python', 'Go'], duration: '3 months', deadline: '2026-05-20', datePosted: '2026-03-20', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i4', employerId: 'e1', title: 'Data Science Intern', details: 'Analyse large datasets and build ML models for product insights.', skills: ['Python', 'Pandas', 'Scikit-learn'], languages: ['Python', 'SQL'], duration: '6 months', deadline: '2026-05-30', datePosted: '2026-03-15', status: 'filled', isArchived: false, applications: [] },
+  { id: 'i5', employerId: 'e1', title: 'Product Management Intern', details: 'Assist PM team in defining features and tracking metrics.', skills: ['Agile', 'Analytics', 'Communication'], languages: [], duration: '2 months', deadline: '2026-06-05', datePosted: '2026-04-22', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i6', employerId: 'e2', title: 'Mobile Dev Intern', details: 'Flutter mobile development for Instabug SDK.', skills: ['Flutter', 'Firebase', 'Dart'], languages: ['Dart'], duration: '2 months', deadline: '2026-05-15', datePosted: '2026-04-05', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i7', employerId: 'e2', title: 'Backend Intern', details: 'Node.js microservices for Instabug backend.', skills: ['Node.js', 'MongoDB', 'Express'], languages: ['JavaScript'], duration: '3 months', deadline: '2026-05-10', datePosted: '2026-03-10', status: 'filled', isArchived: false, applications: [] },
+  { id: 'i8', employerId: 'e3', title: 'Data Science Intern', details: 'ML pipelines for Microsoft Egypt AI initiatives.', skills: ['Python', 'ML', 'SQL'], languages: ['Python', 'R'], duration: '6 months', deadline: '2026-05-30', datePosted: '2026-03-15', status: 'filled', isArchived: false, applications: [] },
+  { id: 'i9', employerId: 'e3', title: 'Security Intern', details: 'Cybersecurity and threat analysis.', skills: ['Security', 'Python', 'Network Security'], languages: ['Python'], duration: '4 months', deadline: '2026-06-15', datePosted: '2026-04-15', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i10', employerId: 'e4', title: 'Embedded Systems Intern', details: 'C programming for Valeo automotive ECUs.', skills: ['C', 'Embedded Systems', 'CAN Bus'], languages: ['C'], duration: '3 months', deadline: '2026-05-25', datePosted: '2026-03-25', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i11', employerId: 'e4', title: 'Frontend Intern', details: 'React components for Valeo dashboard UI.', skills: ['React', 'CSS', 'JavaScript'], languages: ['JavaScript'], duration: '3 months', deadline: '2026-06-12', datePosted: '2026-04-12', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i12', employerId: 'e5', title: 'Network Engineering Intern', details: 'Support network infrastructure at Vodafone.', skills: ['Networking', 'TCP/IP', 'Cisco'], languages: [], duration: '2 months', deadline: '2026-06-08', datePosted: '2026-04-08', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i13', employerId: 'e6', title: 'Data Analyst Intern', details: 'Analyse customer data for Orange Egypt.', skills: ['SQL', 'Tableau', 'Excel'], languages: [], duration: '3 months', deadline: '2026-06-01', datePosted: '2026-04-01', status: 'hiring', isArchived: false, applications: [] },
+  { id: 'i14', employerId: 'e7', title: 'Backend Intern', details: 'Node.js microservices for Talabat logistics.', skills: ['Node.js', 'MongoDB', 'RabbitMQ'], languages: ['JavaScript'], duration: '3 months', deadline: '2026-05-10', datePosted: '2026-03-10', status: 'filled', isArchived: false, applications: [] },
+  { id: 'i15', employerId: 'e10', title: 'AI Research Intern', details: 'Research in NLP and LLMs at IBM Egypt.', skills: ['Python', 'LLMs', 'Transformers'], languages: ['Python'], duration: '6 months', deadline: '2026-04-30', datePosted: '2026-03-01', status: 'filled', isArchived: false, applications: [] },
 ];
 
 const initialMessages = [
-  { id: 1, from: 'mariam.khalil@guc.edu.eg', to: 'google@gmail.com', content: 'Hello! I am very interested in the React Developer position.', timestamp: '2026-04-10T10:00:00' },
-  { id: 2, from: 'google@gmail.com', to: 'mariam.khalil@guc.edu.eg', content: 'Thanks for applying! We will review your profile.', timestamp: '2026-04-10T11:00:00' },
+  { id: 1, from: 'mariam.khalil@guc.edu.eg', to: 'google@gmail.com', content: 'Hello! I am very interested in the React Developer position. Here is my portfolio link.', timestamp: '2026-04-10T10:00:00' },
+  { id: 2, from: 'google@gmail.com', to: 'mariam.khalil@guc.edu.eg', content: 'Thanks for applying! We will review your profile and get back to you soon.', timestamp: '2026-04-10T11:00:00' },
   { id: 3, from: 'omar.tarek@guc.edu.eg', to: 'google@gmail.com', content: 'Hi, I applied for the Backend Intern role. Do you need any additional info?', timestamp: '2026-04-12T09:30:00' },
+  { id: 4, from: 'google@gmail.com', to: 'omar.tarek@guc.edu.eg', content: 'Your application is under review. We will contact you next week.', timestamp: '2026-04-12T10:00:00' },
+  { id: 5, from: 'mariam.khalil@guc.edu.eg', to: 'google@gmail.com', content: 'Thank you for the update! Looking forward to hearing from you.', timestamp: '2026-04-12T10:15:00' },
+  { id: 6, from: 'youssef.emad@guc.edu.eg', to: 'instabug@instabug.com', content: 'I am very interested in the Mobile Dev Intern role. My Flutter experience includes...', timestamp: '2026-04-11T14:00:00' },
+  { id: 7, from: 'instabug@instabug.com', to: 'youssef.emad@guc.edu.eg', content: 'Thank you, we will check your profile.', timestamp: '2026-04-11T15:00:00' },
+  { id: 8, from: 'nour.hassan@guc.edu.eg', to: 'ms@microsoft.com', content: 'Hello, I applied for the Data Science Intern. Could you tell me when I can expect a decision?', timestamp: '2026-04-13T09:00:00' },
+  { id: 9, from: 'ms@microsoft.com', to: 'nour.hassan@guc.edu.eg', content: 'We will finalize selections by the end of the month.', timestamp: '2026-04-13T10:00:00' },
+  { id: 10, from: 'google@gmail.com', to: 'mariam.khalil@guc.edu.eg', content: 'Congratulations! You have been accepted for the React Developer Intern.', timestamp: '2026-04-14T09:00:00' },
+  { id: 11, from: 'mariam.khalil@guc.edu.eg', to: 'google@gmail.com', content: 'Thank you so much! I am thrilled to join.', timestamp: '2026-04-14T09:30:00' },
+  { id: 12, from: 'google@gmail.com', to: 'mariam.khalil@guc.edu.eg', content: 'We will send the onboarding materials next week.', timestamp: '2026-04-14T10:00:00' },
 ];
 
 const initialNotifications = [
-  { id: 1, text: 'Mariam Khalil applied for React Developer Intern.', read: false, date: '2026-04-05' },
-  { id: 2, text: 'Omar Tarek applied for Backend Engineer Intern.', read: false, date: '2026-04-12' },
-  { id: 3, text: 'New message from Mariam Khalil.', read: true, date: '2026-04-10' },
+  { id: 1, text: 'Mariam Khalil applied for React Developer Intern.', read: false, date: '2026-04-05', type: 'application' },
+  { id: 2, text: 'Omar Tarek applied for Backend Engineer Intern.', read: false, date: '2026-04-12', type: 'application' },
+  { id: 3, text: 'New message from Mariam Khalil.', read: true, date: '2026-04-10', type: 'message' },
+  { id: 4, text: 'Youssef Emad applied for Mobile Dev Intern at Instabug.', read: false, date: '2026-04-11', type: 'application' },
+  { id: 5, text: 'Nour Hassan applied for Data Science Intern at Microsoft.', read: false, date: '2026-04-13', type: 'application' },
+  { id: 6, text: 'Your internship "React Developer Intern" received 5 new applicants.', read: false, date: '2026-04-15', type: 'batch' },
+  { id: 7, text: 'New message from Omar Tarek.', read: false, date: '2026-04-12', type: 'message' },
+  { id: 8, text: 'Mariam Khalil accepted your internship offer.', read: false, date: '2026-04-14', type: 'acceptance' },
+  { id: 9, text: 'Your internship "Cloud Intern" deadline is approaching (2026-05-20).', read: false, date: '2026-04-16', type: 'reminder' },
+  { id: 10, text: 'A student viewed your company profile: Mariam Khalil.', read: false, date: '2026-04-09', type: 'profile_view' },
+  { id: 11, text: 'Instabug posted a new internship: Mobile Dev Intern.', read: true, date: '2026-04-05', type: 'new_internship' },
+  { id: 12, text: 'Microsoft Egypt posted a new internship: Data Science Intern.', read: true, date: '2026-03-15', type: 'new_internship' },
 ];
 
 // ========== STAR RATING ==========
@@ -86,28 +210,20 @@ const StarRating = ({ rating }) => (
 );
 
 // ========== MAIN COMPONENT ==========
-export default function EmployerDashboard() {
+export default function EmployerDashboard({ currentUser, onLogout }) {
 
-  // ---- Auth State ----
-  const [view, setView] = useState('login');
-  const [currentEmployer, setCurrentEmployer] = useState(null);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPass, setLoginPass] = useState('');
-  const [regForm, setRegForm] = useState({ companyName: '', email: '', password: '' });
-  const [resetEmail, setResetEmail] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [otpInput, setOtpInput] = useState('');
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
+ // ---- Current employer (injected by App.jsx) ----
+  const matchedEmployer = initialEmployers.find(e => e.email === currentUser?.email);
+  const [currentEmployer, setCurrentEmployer] = useState(matchedEmployer || null);
 
   // ---- Data State ----
   const [employers, setEmployers] = useState(initialEmployers);
-  const [internships, setInternships] = useState(initialInternships);
-  const [messages, setMessages] = useState(initialMessages);
-  const [notifications, setNotifications] = useState(initialNotifications);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [toast, setToast] = useState(null);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [projects, setProjects]                     = useState(initialProjects);
+  const [internships, setInternships]               = useState(initialInternships);
+  const [messages, setMessages]                     = useState(initialMessages);
+  const [notifications, setNotifications]           = useState(initialNotifications);
 
   // ---- UI State ----
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -144,6 +260,7 @@ export default function EmployerDashboard() {
   // ---- Messages ----
   const [selectedChatUser, setSelectedChatUser] = useState(null);
   const [newMessageText, setNewMessageText] = useState('');
+  const [chatSearch, setChatSearch] = useState('');
 
   // ========== HELPERS ==========
   const showToast = (text, type = 'info') => {
@@ -163,59 +280,6 @@ export default function EmployerDashboard() {
   };
 
   const getCourse = (id) => allCourses.find(c => c.id === id);
-
-  // ========== AUTH ==========
-  const handleLogin = () => {
-    const emp = employers.find(e => e.email === loginEmail && e.password === loginPass && e.isActive);
-    if (!emp) return showToast('Invalid credentials or inactive account', 'error');
-    if (emp.status === 'pending') return showToast('Your company is pending admin approval. Please wait.', 'error');
-    if (emp.status === 'rejected') return showToast('Your company application was rejected.', 'error');
-    setCurrentEmployer(emp);
-    setView('dashboard');
-    addNotif(`Welcome back, ${emp.companyName}!`);
-  };
-
-  const handleRegister = () => {
-    if (!regForm.companyName || !regForm.email || !regForm.password) return showToast('All fields required', 'error');
-    if (employers.find(e => e.email === regForm.email)) return showToast('Email already registered', 'error');
-    // In real flow, would also upload tax certificate; simulated here
-    const newEmp = {
-      id: 'e' + Date.now(),
-      companyName: regForm.companyName,
-      email: regForm.email,
-      password: regForm.password,
-      role: 'employer',
-      biography: '', address: '', contact: '', locationLink: '',
-      taxFile: 'pending_upload.pdf',
-      logo: null, status: 'pending', isActive: true,
-      favoriteProjects: [], favoritePortfolios: [],
-    };
-    setEmployers(prev => [...prev, newEmp]);
-    showToast('Registered! Your application is pending admin approval.', 'success');
-    setView('login');
-  };
-
-  const requestOtp = () => {
-    if (!employers.find(e => e.email === resetEmail)) return showToast('Email not found', 'error');
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    setOtpCode(code);
-    setOtpSent(true);
-    showToast(`OTP sent (demo: ${code})`, 'info');
-  };
-
-  const verifyOtp = () => {
-    if (otpInput !== otpCode) return showToast('Invalid OTP', 'error');
-    setShowNewPassword(true);
-    showToast('OTP verified. Set new password.', 'success');
-  };
-
-  const resetPassword = () => {
-    if (!newPassword.trim()) return showToast('Password required', 'error');
-    setEmployers(prev => prev.map(e => e.email === resetEmail ? { ...e, password: newPassword } : e));
-    showToast('Password updated. Please login.', 'success');
-    setView('login');
-    setOtpSent(false); setShowNewPassword(false);
-  };
 
   // ========== PROFILE ==========
   const startEditProfile = () => {
@@ -450,72 +514,7 @@ export default function EmployerDashboard() {
   const toggleRead = (id) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: !n.read } : n));
   const unreadCount = notificationsEnabled ? notifications.filter(n => !n.read).length : 0;
 
-  // ========== AUTH VIEW ==========
-  if (view !== 'dashboard') {
-    return (
-      <div style={styles.center}>
-        {toast && <div style={{ ...styles.toast, backgroundColor: toast.type === 'error' ? '#ef4444' : '#10b981' }}>{toast.text}</div>}
-        <div style={styles.cardSmall}>
-          {view === 'login' && (
-            <>
-              <div style={styles.authHeader}>
-                <div style={styles.authIcon}>🏢</div>
-                <h2 style={styles.authTitle}>Employer Login</h2>
-                <p style={styles.authSub}>GUC Employer Portal</p>
-              </div>
-              <input style={styles.input} placeholder="Company Email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
-              <input style={styles.input} type="password" placeholder="Password" value={loginPass} onChange={e => setLoginPass(e.target.value)} onKeyPress={e => e.key === 'Enter' && handleLogin()} />
-              <button style={styles.btnPrimary} onClick={handleLogin}>Login</button>
-              <p style={styles.link} onClick={() => setView('register')}>Register your company</p>
-              <p style={styles.link} onClick={() => setView('forgot')}>Forgot password?</p>
-            </>
-          )}
-          {view === 'register' && (
-            <>
-              <div style={styles.authHeader}>
-                <div style={styles.authIcon}>🏢</div>
-                <h2 style={styles.authTitle}>Register Company</h2>
-                <p style={styles.authSub}>Apply to join the GUC platform</p>
-              </div>
-              <input style={styles.input} placeholder="Company Name" onChange={e => setRegForm({ ...regForm, companyName: e.target.value })} />
-              <input style={styles.input} placeholder="Company Email" onChange={e => setRegForm({ ...regForm, email: e.target.value })} />
-              <input style={styles.input} type="password" placeholder="Password" onChange={e => setRegForm({ ...regForm, password: e.target.value })} />
-              <p style={{ fontSize: 12, color: '#64748b', marginBottom: 12, lineHeight: 1.5 }}>
-                📄 After registration, an admin will review your application. You'll need to upload a tax certificate to verify your company.
-              </p>
-              <button style={styles.btnPrimary} onClick={handleRegister}>Register</button>
-              <p style={styles.link} onClick={() => setView('login')}>Back to login</p>
-            </>
-          )}
-          {view === 'forgot' && (
-            <>
-              <div style={styles.authHeader}>
-                <div style={styles.authIcon}>🔑</div>
-                <h2 style={styles.authTitle}>Reset Password</h2>
-              </div>
-              {!otpSent ? (
-                <>
-                  <input style={styles.input} placeholder="Your Company Email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} />
-                  <button style={styles.btnPrimary} onClick={requestOtp}>Send OTP</button>
-                </>
-              ) : !showNewPassword ? (
-                <>
-                  <input style={styles.input} placeholder="Enter OTP code" value={otpInput} onChange={e => setOtpInput(e.target.value)} />
-                  <button style={styles.btnPrimary} onClick={verifyOtp}>Verify OTP</button>
-                </>
-              ) : (
-                <>
-                  <input style={styles.input} type="password" placeholder="New password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
-                  <button style={styles.btnPrimary} onClick={resetPassword}>Reset Password</button>
-                </>
-              )}
-              <p style={styles.link} onClick={() => { setView('login'); setOtpSent(false); setShowNewPassword(false); }}>Back to login</p>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
+  
 
   const conversations = getConversations();
 
@@ -690,7 +689,7 @@ export default function EmployerDashboard() {
             {tab.label}
           </button>
         ))}
-        <button style={{ ...styles.sidebarBtn, marginTop: 'auto', color: '#fca5a5' }} onClick={() => setView('login')}>
+        <button style={{ ...styles.sidebarBtn, marginTop: 'auto', color: '#fca5a5' }} onClick={onLogout}>
           🚪 Logout
         </button>
       </div>
@@ -1213,18 +1212,50 @@ export default function EmployerDashboard() {
         {activeTab === 'messages' && (
           <div style={styles.messagesContainer}>
             <div style={styles.conversationsList}>
-              <h3 style={{ margin: '0 0 16px', fontSize: 16, color: '#1e293b' }}>Conversations</h3>
-              {conversations.length === 0 && <p style={{ color: '#64748b', fontSize: 13 }}>No conversations yet.</p>}
-              {conversations.map(conv => (
-                <div
-                  key={conv.email}
-                  style={{ ...styles.conversationItem, backgroundColor: selectedChatUser?.email === conv.email ? '#dcfce7' : 'transparent' }}
-                  onClick={() => setSelectedChatUser(conv)}
-                >
-                  <div style={styles.convAvatar}>{conv.name[0]?.toUpperCase()}</div>
-                  <span style={{ fontWeight: 500, fontSize: 14 }}>{conv.name}</span>
-                </div>
-              ))}
+              <h3 style={{ margin: '0 0 8px', fontSize: 16, color: '#1e293b' }}>Conversations</h3>
+              <input
+                style={{ width: '100%', padding: '7px 10px', marginBottom: 10, borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box', outline: 'none' }}
+                placeholder="🔍 Search by name..."
+                value={chatSearch}
+                onChange={e => setChatSearch(e.target.value)}
+              />
+              {conversations.length === 0 && !chatSearch && <p style={{ color: '#64748b', fontSize: 13 }}>No conversations yet.</p>}
+              {conversations
+                .filter(conv => conv.name.toLowerCase().includes(chatSearch.toLowerCase()))
+                .map(conv => (
+                  <div
+                    key={conv.email}
+                    style={{ ...styles.conversationItem, backgroundColor: selectedChatUser?.email === conv.email ? '#dcfce7' : 'transparent' }}
+                    onClick={() => setSelectedChatUser(conv)}
+                  >
+                    <div style={styles.convAvatar}>{conv.name[0]?.toUpperCase()}</div>
+                    <span style={{ fontWeight: 500, fontSize: 14 }}>{conv.name}</span>
+                  </div>
+                ))
+              }
+              {/* Start a new chat with any student or instructor */}
+              {chatSearch.trim() !== '' && (() => {
+                const allPeople = [...initialStudents, ...initialInstructors];
+                const newContacts = allPeople.filter(p =>
+                  `${p.firstName} ${p.lastName}`.toLowerCase().includes(chatSearch.toLowerCase()) &&
+                  !conversations.some(c => c.email === p.email)
+                );
+                return newContacts.length > 0 ? (
+                  <>
+                    <p style={{ fontSize: 11, color: '#94a3b8', margin: '8px 0 4px' }}>Start new chat:</p>
+                    {newContacts.map(p => (
+                      <div
+                        key={p.email}
+                        style={{ ...styles.conversationItem, backgroundColor: selectedChatUser?.email === p.email ? '#dcfce7' : '#f8fafc' }}
+                        onClick={() => setSelectedChatUser({ email: p.email, name: `${p.firstName} ${p.lastName}` })}
+                      >
+                        <div style={{ ...styles.convAvatar, backgroundColor: '#3b82f6' }}>{p.firstName[0]?.toUpperCase()}</div>
+                        <span style={{ fontWeight: 500, fontSize: 14 }}>{p.firstName} {p.lastName}</span>
+                      </div>
+                    ))}
+                  </>
+                ) : null;
+              })()}
             </div>
             <div style={styles.chatArea}>
               {selectedChatUser ? (
