@@ -329,7 +329,7 @@ const initialNotifications = [
   { id: 12, text: 'Project "COVID-19 Dashboard" was flagged: Plagiarism detected.', read: true, date: '2026-01-06', type: 'flag' },
 ];
 
-// ========== STAR RATING COMPONENT ==========
+// ========== STAR RATING ==========
 const StarRating = ({ rating, onRate }) => {
   const [hover, setHover] = useState(0);
   const stars = [];
@@ -355,33 +355,33 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
   // ---- Current instructor (injected by App.jsx) ----
   const matchedInstructor = initialInstructors.find(i => i.email === currentUser?.email);
   const [currentInstructor, setCurrentInstructor] = useState(matchedInstructor || {
-  id:                 'new_' + Date.now(),
-  firstName:          currentUser?.firstName || currentUser?.email?.split('@')[0] || 'Instructor',
-  lastName:           currentUser?.lastName  || '',
-  email:              currentUser?.email     || '',
-  biography:          '',
-  researchInterests:  '',
-  educationBackground:'',
-  profilePicture:     '',
-  linkedCourses:      [],
-});
+    id: 'new_' + Date.now(),
+    firstName: currentUser?.firstName || currentUser?.email?.split('@')[0] || 'Instructor',
+    lastName: currentUser?.lastName || '',
+    email: currentUser?.email || '',
+    biography: '',
+    researchInterests: '',
+    educationBackground: '',
+    profilePicture: '',
+    linkedCourses: [],
+  });
 
   // ---- Data State ----
   const [instructors, setInstructors] = useState(
-  initialInstructors.some(i => i.email === currentUser?.email)
-    ? initialInstructors
-    : [...initialInstructors, {
-        id:                  'new_' + currentUser?.email,
-        firstName:           currentUser?.firstName || currentUser?.email?.split('@')[0] || 'Instructor',
-        lastName:            currentUser?.lastName  || '',
-        email:               currentUser?.email     || '',
-        biography:           '',
-        researchInterests:   '',
-        educationBackground: '',
-        profilePicture:      '',
-        linkedCourses:       [],
-      }]
-);
+    initialInstructors.some(i => i.email === currentUser?.email)
+      ? initialInstructors
+      : [...initialInstructors, {
+          id: 'new_' + currentUser?.email,
+          firstName: currentUser?.firstName || currentUser?.email?.split('@')[0] || 'Instructor',
+          lastName: currentUser?.lastName || '',
+          email: currentUser?.email || '',
+          biography: '',
+          researchInterests: '',
+          educationBackground: '',
+          profilePicture: '',
+          linkedCourses: [],
+        }]
+  );
 
   // ---- Profile Edit State ----
   const [editingProfile, setEditingProfile] = useState(false);
@@ -396,6 +396,7 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
   // ---- Project Explore State ----
   const [searchProjectTerm, setSearchProjectTerm] = useState('');
   const [projectCourseFilter, setProjectCourseFilter] = useState('');
+  const [projectInstructorFilter, setProjectInstructorFilter] = useState(''); // NEW: instructor filter
   const [projectDateFilter, setProjectDateFilter] = useState('');
   const [projectSortBy, setProjectSortBy] = useState('date');
   const [selectedProject, setSelectedProject] = useState(null);
@@ -423,13 +424,13 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
 
   // ---- Invitations ----
   const [selectedInviteProject, setSelectedInviteProject] = useState(null);
-  const [toast,                setToast]                = useState(null);
+  const [toast, setToast] = useState(null);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [projects,             setProjects]             = useState(initialProjects);
-  const [tasks,                setTasks]                = useState(initialTasks);
-  const [messages,             setMessages]             = useState(initialMessages);
-  const [notifications,        setNotifications]        = useState(initialNotifications);
-  const [invitations,          setInvitations]          = useState(initialInvitations);
+  const [projects, setProjects] = useState(initialProjects);
+  const [tasks, setTasks] = useState(initialTasks);
+  const [messages, setMessages] = useState(initialMessages);
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const [invitations, setInvitations] = useState(initialInvitations);
 
   // ========== HELPERS ==========
   const showToast = (text, type = 'info') => {
@@ -442,7 +443,10 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
     showToast(text, 'notification');
   };
 
-  
+  const getCourseById = (id) => allCourses.find(c => c.id === id);
+
+  // Build list of all instructors (for filter dropdown)
+  const allInstructorsList = instructors.map(ins => `${ins.firstName} ${ins.lastName}`);
 
   // ========== PROFILE ==========
   const startEditProfile = () => {
@@ -484,8 +488,6 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
   };
 
   // ========== COURSE LINKING ==========
-  const getCourseById = (id) => allCourses.find(c => c.id === id);
-
   const handleLinkCourse = () => {
     if (!linkRequestCourseId) return showToast('Select a course', 'error');
     if (currentInstructor.linkedCourses.includes(linkRequestCourseId)) return showToast('Already linked to this course', 'error');
@@ -510,6 +512,15 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
     if (searchProjectTerm && !p.title.toLowerCase().includes(searchProjectTerm.toLowerCase())) return false;
     if (projectCourseFilter && p.course !== projectCourseFilter) return false;
     if (projectDateFilter && p.creationDate !== projectDateFilter) return false;
+    // NEW: filter by instructor
+    if (projectInstructorFilter) {
+      const targetInstructor = instructors.find(ins => `${ins.firstName} ${ins.lastName}` === projectInstructorFilter);
+      if (targetInstructor) {
+        // Get courses taught by this instructor
+        const instructorCourses = targetInstructor.linkedCourses.map(cid => getCourseById(cid)?.name).filter(Boolean);
+        if (!instructorCourses.includes(p.course)) return false;
+      }
+    }
     return true;
   });
 
@@ -683,12 +694,10 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
   const toggleRead = (id) => setNotifications(notifications.map(n => n.id === id ? { ...n, read: !n.read } : n));
   const unreadCount = notificationsEnabled ? notifications.filter(n => !n.read).length : 0;
 
-  
-
   const conversations = getConversations();
   const chatHistory = selectedChatUser ? getChatHistory(selectedChatUser.email) : [];
 
-  // ========== DASHBOARD VIEW ==========
+  // ========== RENDER ==========
   return (
     <div style={styles.app}>
       {toast && <div style={{ ...styles.toast, backgroundColor: toast.type === 'error' ? '#ef4444' : '#10b981' }}>{toast.text}</div>}
@@ -1079,11 +1088,7 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
               <h3 style={styles.sectionTitle}>All Available Courses</h3>
               <table style={styles.table}>
                 <thead>
-                  <tr>
-                    <th style={styles.th}>Course Name</th>
-                    <th style={styles.th}>Course Code</th>
-                    <th style={styles.th}>Status</th>
-                  </tr>
+                  <tr><th style={styles.th}>Course Name</th><th style={styles.th}>Course Code</th><th style={styles.th}>Status</th></tr>
                 </thead>
                 <tbody>
                   {allCourses.map(c => (
@@ -1150,7 +1155,7 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
           </div>
         )}
 
-        {/* ===== EXPLORE PROJECTS ===== */}
+        {/* ===== EXPLORE PROJECTS (with instructor filter) ===== */}
         {activeTab === 'explore_projects' && (
           <div>
             <h1 style={styles.pageTitle}>Explore Projects</h1>
@@ -1161,6 +1166,11 @@ export default function InstructorDashboard({ currentUser, onLogout }) {
                 <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectCourseFilter} onChange={e => setProjectCourseFilter(e.target.value)}>
                   <option value="">All Courses</option>
                   {allCourses.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                </select>
+                {/* NEW: Instructor filter dropdown */}
+                <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectInstructorFilter} onChange={e => setProjectInstructorFilter(e.target.value)}>
+                  <option value="">All Instructors</option>
+                  {allInstructorsList.map(ins => <option key={ins} value={ins}>{ins}</option>)}
                 </select>
                 <input type="date" style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectDateFilter} onChange={e => setProjectDateFilter(e.target.value)} />
                 <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectSortBy} onChange={e => setProjectSortBy(e.target.value)}>
@@ -1487,3 +1497,4 @@ const styles = {
   messageBubble: { maxWidth: '70%', padding: '10px 14px', borderRadius: 14, wordBreak: 'break-word', color: 'white' },
   messageInputArea: { display: 'flex', gap: 8, padding: 16, borderTop: '1px solid #e2e8f0', backgroundColor: '#faf5ff' },
 };
+

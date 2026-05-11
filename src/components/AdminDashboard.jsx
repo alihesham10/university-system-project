@@ -1,8 +1,7 @@
 // src/components/AdminDashboard.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // ========== DUMMY DATA ==========
-
 const initialAdmins = [
   { id: 'a1', username: 'admin', email: 'admin@guc.edu.eg', password: 'admin123', role: 'admin', isActive: true }
 ];
@@ -135,7 +134,7 @@ const initialNotifications = [
   { id: 12, text: 'Orange Egypt has applied to use the platform.', read: true, date: '2026-04-11', type: 'employer' },
 ];
 
-// ========== STAR RATING COMPONENT ==========
+// ========== STAR RATING ==========
 const StarRating = ({ rating }) => {
   const stars = [];
   for (let i = 1; i <= 5; i++) {
@@ -147,13 +146,22 @@ const StarRating = ({ rating }) => {
 // ========== MAIN COMPONENT ==========
 export default function AdminDashboard({ currentUser, onLogout }) {
 
-  
- // ---- Current admin (injected by App.jsx) ----
-  const matchedAdmin = initialAdmins.find(a => a.email === currentUser?.email);
+  // ---- Load admins from localStorage or use initialAdmins ----
+  const [admins, setAdmins] = useState(() => {
+    const saved = localStorage.getItem('guc_admins');
+    if (saved) return JSON.parse(saved);
+    return initialAdmins;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('guc_admins', JSON.stringify(admins));
+  }, [admins]);
+
+  // ---- Current admin (injected by App.jsx) ----
+  const matchedAdmin = admins.find(a => a.email === currentUser?.email && a.password === currentUser?.password);
   const [currentAdmin, setCurrentAdmin] = useState(matchedAdmin || null);
 
   // ---- Data State ----
-  const [admins, setAdmins] = useState(initialAdmins);
   const [students, setStudents] = useState(initialStudents);
   const [instructors, setInstructors] = useState(initialInstructors);
   const [companies, setCompanies] = useState(initialCompanies);
@@ -185,11 +193,12 @@ export default function AdminDashboard({ currentUser, onLogout }) {
   // ---- Projects Tab ----
   const [projectSearch, setProjectSearch] = useState('');
   const [projectCourseFilter, setProjectCourseFilter] = useState('');
+  const [projectInstructorFilter, setProjectInstructorFilter] = useState(''); // NEW
   const [projectDateFilter, setProjectDateFilter] = useState('');
   const [projectSortBy, setProjectSortBy] = useState('date');
   const [selectedProject, setSelectedProject] = useState(null);
   const [flagModal, setFlagModal] = useState({ open: false, projectId: null, reason: '' });
-  const [projectView, setProjectView] = useState('all'); // 'all' | 'flagged' | 'appeals'
+  const [projectView, setProjectView] = useState('all');
 
   // ---- Portfolios Tab ----
   const [portfolioSearch, setPortfolioSearch] = useState('');
@@ -215,43 +224,7 @@ export default function AdminDashboard({ currentUser, onLogout }) {
   };
 
   const getCourseById = (id) => courses.find(c => c.id === id);
-  const getCourseByName = (name) => courses.find(c => c.name === name || c.code === name);
-
-  // ========== AUTH ==========
-  const handleLogin = () => {
-    const admin = admins.find(a => a.email === loginEmail && a.password === loginPass && a.isActive);
-    if (admin) {
-      setCurrentAdmin(admin);
-      setView('dashboard');
-      addNotif(`Welcome back, ${admin.username}!`);
-    } else {
-      showToast('Invalid credentials or account inactive', 'error');
-    }
-  };
-
-  const requestOtp = () => {
-    const admin = admins.find(a => a.email === resetEmail);
-    if (!admin) return showToast('Email not found', 'error');
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    setOtpCode(code);
-    setOtpSent(true);
-    showToast(`OTP sent (demo: ${code})`, 'info');
-  };
-
-  const verifyOtp = () => {
-    if (otpInput !== otpCode) return showToast('Invalid OTP', 'error');
-    setShowNewPassword(true);
-    showToast('OTP verified. Set new password.', 'success');
-  };
-
-  const resetPassword = () => {
-    if (!newPassword.trim()) return showToast('Password required', 'error');
-    setAdmins(admins.map(a => a.email === resetEmail ? { ...a, password: newPassword } : a));
-    showToast('Password updated. Please login.', 'success');
-    setView('login');
-    setOtpSent(false);
-    setShowNewPassword(false);
-  };
+  const getInstructorNameList = () => instructors.map(ins => `${ins.firstName} ${ins.lastName}`);
 
   // ========== EMPLOYER MANAGEMENT ==========
   const acceptEmployer = (id) => {
@@ -270,12 +243,16 @@ export default function AdminDashboard({ currentUser, onLogout }) {
     showToast(`Downloading ${fileName} (simulated)`, 'info');
   };
 
+  const viewDocument = (fileName) => {
+    showToast(`Opening ${fileName} (simulated preview)`, 'info');
+  };
+
   // ========== USER MANAGEMENT ==========
   const allUsers = [
     ...admins.map(a => ({ ...a, role: 'admin', fullName: a.username })),
-    ...students.map(s => ({ ...s, fullName: `${s.firstName} ${s.lastName}` })),
-    ...instructors.map(i => ({ ...i, fullName: `${i.firstName} ${i.lastName}` })),
-    ...companies.filter(c => c.status === 'approved').map(c => ({ ...c, fullName: c.companyName }))
+    ...students.map(s => ({ ...s, role: 'student', fullName: `${s.firstName} ${s.lastName}` })),
+    ...instructors.map(i => ({ ...i, role: 'instructor', fullName: `${i.firstName} ${i.lastName}` })),
+    ...companies.filter(c => c.status === 'approved').map(c => ({ ...c, role: 'employer', fullName: c.companyName }))
   ];
 
   const filteredUsers = allUsers.filter(u => {
@@ -285,15 +262,15 @@ export default function AdminDashboard({ currentUser, onLogout }) {
   });
 
   const toggleAccountActive = (userId, role) => {
-    if (role === 'student') {
+    if (role === 'admin') {
+      if (userId === currentAdmin?.id) return showToast('Cannot deactivate your own account', 'error');
+      setAdmins(admins.map(a => a.id === userId ? { ...a, isActive: !a.isActive } : a));
+    } else if (role === 'student') {
       setStudents(students.map(s => s.id === userId ? { ...s, isActive: !s.isActive } : s));
     } else if (role === 'instructor') {
       setInstructors(instructors.map(i => i.id === userId ? { ...i, isActive: !i.isActive } : i));
     } else if (role === 'employer') {
       setCompanies(companies.map(c => c.id === userId ? { ...c, isActive: !c.isActive } : c));
-    } else if (role === 'admin') {
-      if (userId === currentAdmin.id) return showToast('Cannot deactivate your own account', 'error');
-      setAdmins(admins.map(a => a.id === userId ? { ...a, isActive: !a.isActive } : a));
     }
     addNotif('Account status updated');
   };
@@ -310,7 +287,7 @@ export default function AdminDashboard({ currentUser, onLogout }) {
       role: 'admin',
       isActive: true
     };
-    setAdmins([...admins, newAdmin]);
+    setAdmins(prev => [...prev, newAdmin]);
     setNewAdminForm({ username: '', email: '', password: '' });
     setShowAdminForm(false);
     addNotif(`Admin account created for ${newAdminForm.username}`);
@@ -342,7 +319,7 @@ export default function AdminDashboard({ currentUser, onLogout }) {
     addNotif('Course deleted');
   };
 
-  // ========== LINK/UNLINK REQUESTS ==========
+  // ========== LINK REQUESTS ==========
   const allLinkRequests = instructors.flatMap(ins =>
     (ins.linkRequests || []).map(req => ({ ...req, instructorId: ins.id, instructorName: `${ins.firstName} ${ins.lastName}` }))
   );
@@ -381,6 +358,13 @@ export default function AdminDashboard({ currentUser, onLogout }) {
     if (projectDateFilter && p.creationDate !== projectDateFilter) return false;
     if (projectView === 'flagged' && !p.isFlagged) return false;
     if (projectView === 'appeals' && p.appeals.length === 0) return false;
+    if (projectInstructorFilter) {
+      const instructor = instructors.find(ins => `${ins.firstName} ${ins.lastName}` === projectInstructorFilter);
+      if (instructor) {
+        const instructorCourses = instructor.linkedCourses.map(cid => getCourseById(cid)?.name).filter(Boolean);
+        if (!instructorCourses.includes(p.course)) return false;
+      }
+    }
     return true;
   });
 
@@ -451,9 +435,7 @@ export default function AdminDashboard({ currentUser, onLogout }) {
     totalAdmins: admins.length
   };
 
-  
-
-  // ========== DASHBOARD VIEW ==========
+  // ========== RENDER ==========
   return (
     <div style={styles.app}>
       {toast && <div style={{ ...styles.toast, backgroundColor: toast.type === 'error' ? '#ef4444' : toast.type === 'success' ? '#10b981' : '#6366f1' }}>{toast.text}</div>}
@@ -492,7 +474,6 @@ export default function AdminDashboard({ currentUser, onLogout }) {
             </div>
             <p><strong>Description:</strong> {selectedProject.description}</p>
             <div><strong>Rating:</strong> <StarRating rating={selectedProject.rating} /> <span style={{ color: '#64748b', fontSize: 13 }}>({selectedProject.rating}/5)</span></div>
-
             {selectedProject.isFlagged && (
               <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: 12, margin: '12px 0' }}>
                 <strong style={{ color: '#dc2626' }}>⚠️ Flagged:</strong> {selectedProject.flagReason}
@@ -572,7 +553,7 @@ export default function AdminDashboard({ currentUser, onLogout }) {
         </div>
       )}
 
-      {/* Employer Detail Modal */}
+      {/* Employer Detail Modal (with View button) */}
       {selectedEmployer && (
         <div style={styles.modalOverlay} onClick={() => setSelectedEmployer(null)}>
           <div style={styles.modalContent} onClick={e => e.stopPropagation()}>
@@ -586,6 +567,7 @@ export default function AdminDashboard({ currentUser, onLogout }) {
               <div style={{ marginBottom: 12 }}>
                 <strong>Tax Document:</strong> {selectedEmployer.taxFile}
                 <button style={styles.btnSmallBlue} onClick={() => downloadDocument(selectedEmployer.taxFile)}>⬇ Download</button>
+                <button style={styles.btnSmallGreen} onClick={() => viewDocument(selectedEmployer.taxFile)}>👁 View</button>
               </div>
             )}
             {selectedEmployer.status === 'pending' && (
@@ -654,12 +636,10 @@ export default function AdminDashboard({ currentUser, onLogout }) {
       {/* Main Content */}
       <div style={styles.content}>
 
-        {/* ===== DASHBOARD / STATISTICS ===== */}
+        {/* ===== DASHBOARD ===== */}
         {activeTab === 'dashboard' && (
           <div>
             <h1 style={styles.pageTitle}>Dashboard Overview</h1>
-
-            {/* Stat Cards */}
             <div style={styles.statsGrid}>
               {[
                 { label: 'Total Students', value: stats.totalStudents, sub: `${stats.activeStudents} active`, color: '#3b82f6', icon: '🎒' },
@@ -679,27 +659,13 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                 </div>
               ))}
             </div>
-
-            {/* Platform Summary */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 8 }}>
               <div style={styles.card}>
                 <h3 style={styles.sectionTitle}>📩 Pending Actions</h3>
-                <div style={styles.pendingRow}>
-                  <span>Employer Applications</span>
-                  <span style={{ ...styles.badge, backgroundColor: '#fef3c7', color: '#b45309' }}>{stats.pendingEmployers}</span>
-                </div>
-                <div style={styles.pendingRow}>
-                  <span>Link/Unlink Requests</span>
-                  <span style={{ ...styles.badge, backgroundColor: '#ede9fe', color: '#6d28d9' }}>{allLinkRequests.length}</span>
-                </div>
-                <div style={styles.pendingRow}>
-                  <span>Flagged Projects</span>
-                  <span style={{ ...styles.badge, backgroundColor: '#fee2e2', color: '#991b1b' }}>{stats.flaggedProjects}</span>
-                </div>
-                <div style={styles.pendingRow}>
-                  <span>Unread Notifications</span>
-                  <span style={{ ...styles.badge, backgroundColor: '#dbeafe', color: '#1e40af' }}>{unreadCount}</span>
-                </div>
+                <div style={styles.pendingRow}><span>Employer Applications</span><span style={{ ...styles.badge, backgroundColor: '#fef3c7', color: '#b45309' }}>{stats.pendingEmployers}</span></div>
+                <div style={styles.pendingRow}><span>Link/Unlink Requests</span><span style={{ ...styles.badge, backgroundColor: '#ede9fe', color: '#6d28d9' }}>{allLinkRequests.length}</span></div>
+                <div style={styles.pendingRow}><span>Flagged Projects</span><span style={{ ...styles.badge, backgroundColor: '#fee2e2', color: '#991b1b' }}>{stats.flaggedProjects}</span></div>
+                <div style={styles.pendingRow}><span>Unread Notifications</span><span style={{ ...styles.badge, backgroundColor: '#dbeafe', color: '#1e40af' }}>{unreadCount}</span></div>
               </div>
               <div style={styles.card}>
                 <h3 style={styles.sectionTitle}>📈 User Distribution</h3>
@@ -732,8 +698,6 @@ export default function AdminDashboard({ currentUser, onLogout }) {
         {activeTab === 'employers' && (
           <div>
             <h1 style={styles.pageTitle}>Employer Management</h1>
-
-            {/* Pending */}
             <div style={styles.card}>
               <h3 style={styles.sectionTitle}>⏳ Pending Applications ({companies.filter(c => c.status === 'pending').length})</h3>
               {companies.filter(c => c.status === 'pending').length === 0
@@ -755,8 +719,6 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                 ))
               }
             </div>
-
-            {/* All Companies */}
             <div style={styles.card}>
               <h3 style={styles.sectionTitle}>🏢 All Companies</h3>
               {companies.map(emp => (
@@ -789,11 +751,8 @@ export default function AdminDashboard({ currentUser, onLogout }) {
         {activeTab === 'users' && (
           <div>
             <h1 style={styles.pageTitle}>User Management</h1>
-
-            {/* Filters */}
             <div style={{ ...styles.card, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <input style={{ ...styles.input, flex: 2, marginBottom: 0 }} placeholder="Search by name or email..."
-                value={userSearch} onChange={e => setUserSearch(e.target.value)} />
+              <input style={{ ...styles.input, flex: 2, marginBottom: 0 }} placeholder="Search by name or email..." value={userSearch} onChange={e => setUserSearch(e.target.value)} />
               <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={userRoleFilter} onChange={e => setUserRoleFilter(e.target.value)}>
                 <option value="">All Roles</option>
                 <option value="student">Students</option>
@@ -802,14 +761,10 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                 <option value="admin">Admins</option>
               </select>
             </div>
-
-            {/* Create Admin */}
             <div style={styles.card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: showAdminForm ? 16 : 0 }}>
                 <h3 style={styles.sectionTitle}>➕ Create Admin Account</h3>
-                <button style={styles.btnSmallBlue} onClick={() => setShowAdminForm(!showAdminForm)}>
-                  {showAdminForm ? 'Cancel' : '+ New Admin'}
-                </button>
+                <button style={styles.btnSmallBlue} onClick={() => setShowAdminForm(!showAdminForm)}>{showAdminForm ? 'Cancel' : '+ New Admin'}</button>
               </div>
               {showAdminForm && (
                 <div>
@@ -820,40 +775,22 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                 </div>
               )}
             </div>
-
-            {/* User List */}
             <div style={styles.card}>
               <h3 style={styles.sectionTitle}>👥 User List ({filteredUsers.length} results)</h3>
               <table style={styles.table}>
                 <thead>
-                  <tr>
-                    <th style={styles.th}>Name</th>
-                    <th style={styles.th}>Email</th>
-                    <th style={styles.th}>Role</th>
-                    <th style={styles.th}>Status</th>
-                    <th style={styles.th}>Actions</th>
-                  </tr>
+                  <tr><th style={styles.th}>Name</th><th style={styles.th}>Email</th><th style={styles.th}>Role</th><th style={styles.th}>Status</th><th style={styles.th}>Actions</th></tr>
                 </thead>
                 <tbody>
                   {filteredUsers.map(u => (
                     <tr key={u.id + u.role} style={styles.tr}>
                       <td style={styles.td}>{u.fullName}</td>
                       <td style={styles.td}>{u.email}</td>
-                      <td style={styles.td}>
-                        <span style={{ ...styles.badgePill, backgroundColor: { student: '#dbeafe', instructor: '#ede9fe', employer: '#dcfce7', admin: '#fef3c7' }[u.role] || '#f1f5f9', color: { student: '#1e40af', instructor: '#6d28d9', employer: '#166534', admin: '#b45309' }[u.role] || '#64748b' }}>
-                          {u.role}
-                        </span>
-                      </td>
-                      <td style={styles.td}>
-                        <span style={{ color: u.isActive ? '#10b981' : '#ef4444', fontWeight: 600, fontSize: 13 }}>
-                          {u.isActive ? '● Active' : '○ Inactive'}
-                        </span>
-                      </td>
+                      <td style={styles.td}><span style={{ ...styles.badgePill, backgroundColor: { student: '#dbeafe', instructor: '#ede9fe', employer: '#dcfce7', admin: '#fef3c7' }[u.role] || '#f1f5f9', color: { student: '#1e40af', instructor: '#6d28d9', employer: '#166534', admin: '#b45309' }[u.role] || '#64748b' }}>{u.role}</span></td>
+                      <td style={styles.td}><span style={{ color: u.isActive ? '#10b981' : '#ef4444', fontWeight: 600, fontSize: 13 }}>{u.isActive ? '● Active' : '○ Inactive'}</span></td>
                       <td style={styles.td}>
                         <button style={styles.btnSmallBlue} onClick={() => setSelectedUser(u)}>Details</button>
-                        <button style={u.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleAccountActive(u.id, u.role)}>
-                          {u.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
+                        <button style={u.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleAccountActive(u.id, u.role)}>{u.isActive ? 'Deactivate' : 'Activate'}</button>
                       </td>
                     </tr>
                   ))}
@@ -867,35 +804,21 @@ export default function AdminDashboard({ currentUser, onLogout }) {
         {activeTab === 'courses' && (
           <div>
             <h1 style={styles.pageTitle}>Course Management</h1>
-
             <div style={styles.card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: showCourseForm ? 16 : 0 }}>
                 <h3 style={styles.sectionTitle}>📚 All Courses ({courses.length})</h3>
-                <button style={styles.btnSmallBlue} onClick={() => { setShowCourseForm(!showCourseForm); setEditingCourse(null); setCourseForm({ name: '', code: '' }); }}>
-                  {showCourseForm ? 'Cancel' : '+ Add Course'}
-                </button>
+                <button style={styles.btnSmallBlue} onClick={() => { setShowCourseForm(!showCourseForm); setEditingCourse(null); setCourseForm({ name: '', code: '' }); }}>{showCourseForm ? 'Cancel' : '+ Add Course'}</button>
               </div>
-
               {showCourseForm && (
                 <div style={{ background: '#f8fafc', padding: 16, borderRadius: 10, marginBottom: 16 }}>
                   <h4 style={{ marginTop: 0, color: '#1e293b' }}>{editingCourse ? 'Edit Course' : 'New Course'}</h4>
                   <input style={styles.input} placeholder="Course Name (e.g., Mobile Development)" value={courseForm.name} onChange={e => setCourseForm({ ...courseForm, name: e.target.value })} />
                   <input style={styles.input} placeholder="Course Code (e.g., CSEN605)" value={courseForm.code} onChange={e => setCourseForm({ ...courseForm, code: e.target.value })} />
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <button style={styles.btnSuccess} onClick={saveCourse}>{editingCourse ? 'Save Changes' : 'Create Course'}</button>
-                    <button style={styles.btnSecondary} onClick={() => { setShowCourseForm(false); setEditingCourse(null); }}>Cancel</button>
-                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}><button style={styles.btnSuccess} onClick={saveCourse}>{editingCourse ? 'Save Changes' : 'Create Course'}</button><button style={styles.btnSecondary} onClick={() => { setShowCourseForm(false); setEditingCourse(null); }}>Cancel</button></div>
                 </div>
               )}
-
               <table style={styles.table}>
-                <thead>
-                  <tr>
-                    <th style={styles.th}>Course Name</th>
-                    <th style={styles.th}>Course Code</th>
-                    <th style={styles.th}>Actions</th>
-                  </tr>
-                </thead>
+                <thead><tr><th style={styles.th}>Course Name</th><th style={styles.th}>Course Code</th><th style={styles.th}>Actions</th></tr></thead>
                 <tbody>
                   {courses.map(c => (
                     <tr key={c.id} style={styles.tr}>
@@ -919,51 +842,44 @@ export default function AdminDashboard({ currentUser, onLogout }) {
             <h1 style={styles.pageTitle}>Link / Unlink Requests</h1>
             <div style={styles.card}>
               <h3 style={styles.sectionTitle}>📩 Pending Requests ({allLinkRequests.length})</h3>
-              {allLinkRequests.length === 0
-                ? <p style={{ color: '#64748b' }}>No pending link/unlink requests.</p>
-                : allLinkRequests.map(req => {
-                  const course = getCourseById(req.courseId);
-                  return (
-                    <div key={req.id} style={{ ...styles.listRow, borderLeft: `4px solid ${req.action === 'link' ? '#10b981' : '#f59e0b'}` }}>
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{req.instructorName}</div>
-                        <div style={{ fontSize: 13, color: '#64748b' }}>
-                          Requests to <strong>{req.action.toUpperCase()}</strong> course: <strong>{course?.name}</strong> ({course?.code})
-                        </div>
-                        <div style={{ fontSize: 12, color: '#94a3b8' }}>{req.date}</div>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button style={styles.btnSmallGreen} onClick={() => acceptLinkRequest(req.instructorId, req.id, req.courseId, req.action)}>✅ Accept</button>
-                        <button style={styles.btnSmallDanger} onClick={() => rejectLinkRequest(req.instructorId, req.id)}>❌ Reject</button>
-                      </div>
+              {allLinkRequests.length === 0 ? <p style={{ color: '#64748b' }}>No pending link/unlink requests.</p> : allLinkRequests.map(req => {
+                const course = getCourseById(req.courseId);
+                return (
+                  <div key={req.id} style={{ ...styles.listRow, borderLeft: `4px solid ${req.action === 'link' ? '#10b981' : '#f59e0b'}` }}>
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{req.instructorName}</div>
+                      <div style={{ fontSize: 13, color: '#64748b' }}>Requests to <strong>{req.action.toUpperCase()}</strong> course: <strong>{course?.name}</strong> ({course?.code})</div>
+                      <div style={{ fontSize: 12, color: '#94a3b8' }}>{req.date}</div>
                     </div>
-                  );
-                })
-              }
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button style={styles.btnSmallGreen} onClick={() => acceptLinkRequest(req.instructorId, req.id, req.courseId, req.action)}>✅ Accept</button>
+                      <button style={styles.btnSmallDanger} onClick={() => rejectLinkRequest(req.instructorId, req.id)}>❌ Reject</button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* ===== PROJECTS ===== */}
+        {/* ===== PROJECTS (with instructor filter) ===== */}
         {activeTab === 'projects' && (
           <div>
             <h1 style={styles.pageTitle}>Project Management</h1>
-
-            {/* View Toggle */}
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
               {[{ key: 'all', label: '📁 All Projects' }, { key: 'flagged', label: `⚠️ Flagged (${projects.filter(p => p.isFlagged).length})` }, { key: 'appeals', label: `📩 With Appeals (${projects.filter(p => p.appeals.length > 0).length})` }].map(v => (
-                <button key={v.key} style={projectView === v.key ? styles.btnPrimary : styles.btnSecondary} onClick={() => setProjectView(v.key)}>
-                  {v.label}
-                </button>
+                <button key={v.key} style={projectView === v.key ? styles.btnPrimary : styles.btnSecondary} onClick={() => setProjectView(v.key)}>{v.label}</button>
               ))}
             </div>
-
-            {/* Filters */}
             <div style={{ ...styles.card, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <input style={{ ...styles.input, flex: 2, marginBottom: 0 }} placeholder="Search by project title..." value={projectSearch} onChange={e => setProjectSearch(e.target.value)} />
               <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectCourseFilter} onChange={e => setProjectCourseFilter(e.target.value)}>
                 <option value="">All Courses</option>
                 {courses.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+              </select>
+              <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectInstructorFilter} onChange={e => setProjectInstructorFilter(e.target.value)}>
+                <option value="">All Instructors</option>
+                {getInstructorNameList().map(ins => <option key={ins} value={ins}>{ins}</option>)}
               </select>
               <input type="date" style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectDateFilter} onChange={e => setProjectDateFilter(e.target.value)} />
               <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={projectSortBy} onChange={e => setProjectSortBy(e.target.value)}>
@@ -971,25 +887,10 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                 <option value="rating">Sort by Rating (highest)</option>
               </select>
             </div>
-
-            {/* Title List */}
             <div style={{ ...styles.card, backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0' }}>
               <h4 style={{ margin: '0 0 10px', color: '#166534' }}>📌 Project Titles ({sortedProjects.length})</h4>
-              {sortedProjects.length === 0
-                ? <p style={{ color: '#64748b' }}>No projects match the current filters.</p>
-                : <ul style={{ marginLeft: 20, marginBottom: 0 }}>
-                  {sortedProjects.map(p => (
-                    <li key={p.id}>
-                      <strong>{p.title}</strong> — {p.course}
-                      {p.isFlagged && <span style={{ marginLeft: 6, color: '#ef4444', fontSize: 12 }}>⚠️ Flagged</span>}
-                      {!p.isActive && <span style={{ marginLeft: 6, color: '#94a3b8', fontSize: 12 }}>❌ Inactive</span>}
-                    </li>
-                  ))}
-                </ul>
-              }
+              {sortedProjects.length === 0 ? <p>No projects match filters.</p> : <ul>{sortedProjects.map(p => <li key={p.id}><strong>{p.title}</strong> — {p.course}</li>)}</ul>}
             </div>
-
-            {/* Project Cards */}
             <h3 style={{ color: '#1e293b', marginBottom: 12 }}>Project Details</h3>
             {sortedProjects.map(p => (
               <div key={p.id} style={{ ...styles.card, borderLeft: p.isFlagged ? '5px solid #ef4444' : p.isActive ? '5px solid #6366f1' : '5px solid #94a3b8' }}>
@@ -998,29 +899,17 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                     <h3 style={{ margin: '0 0 4px', color: '#1e293b' }}>{p.title}</h3>
                     <p style={{ margin: '0 0 4px', color: '#64748b', fontSize: 13 }}>{p.course} | {p.creationDate} | {p.creator}</p>
                     <p style={{ margin: 0, fontSize: 13 }}>{p.description}</p>
-                    {p.isFlagged && (
-                      <div style={{ marginTop: 6, fontSize: 13, color: '#dc2626' }}>⚠️ Flagged: {p.flagReason}</div>
-                    )}
-                    {p.appeals.length > 0 && (
-                      <div style={{ marginTop: 4, fontSize: 13, color: '#d97706' }}>📩 {p.appeals.length} appeal(s) pending</div>
-                    )}
+                    {p.isFlagged && <div style={{ marginTop: 6, fontSize: 13, color: '#dc2626' }}>⚠️ Flagged: {p.flagReason}</div>}
+                    {p.appeals.length > 0 && <div style={{ marginTop: 4, fontSize: 13, color: '#d97706' }}>📩 {p.appeals.length} appeal(s) pending</div>}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end', flexShrink: 0, marginLeft: 12 }}>
                     <div><StarRating rating={p.rating} /> <span style={{ fontSize: 12, color: '#64748b' }}>({p.rating})</span></div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button style={styles.btnSmallBlue} onClick={() => setSelectedProject(p)}>View Details</button>
-                      <button style={p.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleProjectActive(p.id)}>
-                        {p.isActive ? 'Deactivate' : 'Activate'}
-                      </button>
-                      {!p.isFlagged && (
-                        <button style={{ ...styles.btnSmallDanger, backgroundColor: '#f97316' }} onClick={() => setFlagModal({ open: true, projectId: p.id, reason: '' })}>
-                          ⚑ Flag
-                        </button>
-                      )}
+                      <button style={p.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleProjectActive(p.id)}>{p.isActive ? 'Deactivate' : 'Activate'}</button>
+                      {!p.isFlagged && <button style={{ ...styles.btnSmallDanger, backgroundColor: '#f97316' }} onClick={() => setFlagModal({ open: true, projectId: p.id, reason: '' })}>⚑ Flag</button>}
                     </div>
-                    <span style={{ ...styles.badgePill, backgroundColor: p.isActive ? '#dcfce7' : '#f1f5f9', color: p.isActive ? '#166534' : '#64748b' }}>
-                      {p.isActive ? 'Active' : 'Inactive'}
-                    </span>
+                    <span style={{ ...styles.badgePill, backgroundColor: p.isActive ? '#dcfce7' : '#f1f5f9', color: p.isActive ? '#166534' : '#64748b' }}>{p.isActive ? 'Active' : 'Inactive'}</span>
                   </div>
                 </div>
               </div>
@@ -1033,32 +922,15 @@ export default function AdminDashboard({ currentUser, onLogout }) {
           <div>
             <h1 style={styles.pageTitle}>Student Portfolios</h1>
             <div style={{ ...styles.card, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <input style={{ ...styles.input, flex: 2, marginBottom: 0 }} placeholder="Search by student name or email..."
-                value={portfolioSearch} onChange={e => setPortfolioSearch(e.target.value)} />
-              <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={portfolioMajorFilter} onChange={e => setPortfolioMajorFilter(e.target.value)}>
-                <option value="">All Majors</option>
-                {[...new Set(students.map(s => s.major).filter(Boolean))].map(m => <option key={m}>{m}</option>)}
-              </select>
+              <input style={{ ...styles.input, flex: 2, marginBottom: 0 }} placeholder="Search by student name or email..." value={portfolioSearch} onChange={e => setPortfolioSearch(e.target.value)} />
+              <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={portfolioMajorFilter} onChange={e => setPortfolioMajorFilter(e.target.value)}><option value="">All Majors</option>{[...new Set(students.map(s => s.major).filter(Boolean))].map(m => <option key={m}>{m}</option>)}</select>
               <input style={{ ...styles.input, flex: 1, marginBottom: 0 }} placeholder="Filter by skill..." value={portfolioSkillFilter} onChange={e => setPortfolioSkillFilter(e.target.value)} />
-              <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={portfolioSortBy} onChange={e => setPortfolioSortBy(e.target.value)}>
-                <option value="count">Sort by Project Count</option>
-                <option value="name">Sort by Name (A-Z)</option>
-              </select>
+              <select style={{ ...styles.input, flex: 1, marginBottom: 0 }} value={portfolioSortBy} onChange={e => setPortfolioSortBy(e.target.value)}><option value="count">Sort by Project Count</option><option value="name">Sort by Name (A-Z)</option></select>
             </div>
-
-            {/* Titles List */}
             <div style={{ ...styles.card, backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0' }}>
               <h4 style={{ margin: '0 0 10px', color: '#166534' }}>📌 Portfolios ({sortedPortfolios.length})</h4>
-              {sortedPortfolios.length === 0
-                ? <p style={{ color: '#64748b' }}>No portfolios match your criteria.</p>
-                : <ul style={{ marginLeft: 20, marginBottom: 0 }}>
-                  {sortedPortfolios.map(s => (
-                    <li key={s.id}><strong>{s.firstName} {s.lastName}</strong> ({s.major}) — {s.projectCount} projects</li>
-                  ))}
-                </ul>
-              }
+              {sortedPortfolios.length === 0 ? <p>No portfolios match.</p> : <ul>{sortedPortfolios.map(s => <li key={s.id}><strong>{s.firstName} {s.lastName}</strong> ({s.major}) — {s.projectCount} projects</li>)}</ul>}
             </div>
-
             <h3 style={{ color: '#1e293b', marginBottom: 12 }}>Portfolio Details</h3>
             {sortedPortfolios.map(s => (
               <div key={s.id} style={{ ...styles.card, borderLeft: '5px solid #6366f1' }}>
@@ -1070,14 +942,10 @@ export default function AdminDashboard({ currentUser, onLogout }) {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 24, fontWeight: 800, color: '#6366f1' }}>{s.projectCount}<span style={{ fontSize: 12, color: '#64748b', fontWeight: 'normal' }}> projects</span></div>
-                    <span style={{ ...styles.badgePill, marginBottom: 6, display: 'inline-block', backgroundColor: s.isActive ? '#dcfce7' : '#fee2e2', color: s.isActive ? '#166534' : '#991b1b' }}>
-                      {s.isActive ? 'Active' : 'Inactive'}
-                    </span>
+                    <span style={{ ...styles.badgePill, marginBottom: 6, display: 'inline-block', backgroundColor: s.isActive ? '#dcfce7' : '#fee2e2', color: s.isActive ? '#166534' : '#991b1b' }}>{s.isActive ? 'Active' : 'Inactive'}</span>
                     <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
                       <button style={styles.btnSmallBlue} onClick={() => setSelectedPortfolio(s)}>View Portfolio</button>
-                      <button style={s.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleAccountActive(s.id, 'student')}>
-                        {s.isActive ? 'Deactivate' : 'Activate'}
-                      </button>
+                      <button style={s.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleAccountActive(s.id, 'student')}>{s.isActive ? 'Deactivate' : 'Activate'}</button>
                     </div>
                   </div>
                 </div>
@@ -1091,33 +959,21 @@ export default function AdminDashboard({ currentUser, onLogout }) {
           <div>
             <h1 style={styles.pageTitle}>Course Instructors</h1>
             <div style={styles.card}>
-              <input style={styles.input} placeholder="Search by name, email or course..."
-                value={instructorSearch} onChange={e => setInstructorSearch(e.target.value)} />
-              {filteredInstructors.length === 0
-                ? <p style={{ color: '#64748b' }}>No instructors found.</p>
-                : filteredInstructors.map(ins => (
-                  <div key={ins.id} style={{ ...styles.listRow, borderLeft: '4px solid #8b5cf6' }}>
-                    <div>
-                      <div style={{ fontWeight: 600 }}>{ins.firstName} {ins.lastName}</div>
-                      <div style={{ fontSize: 13, color: '#64748b' }}>{ins.email}</div>
-                      <div style={{ fontSize: 12, marginTop: 2 }}>
-                        Courses: {ins.linkedCourses.map(cid => getCourseById(cid)?.name).filter(Boolean).join(', ')}
-                      </div>
-                      {(ins.linkRequests || []).length > 0 && (
-                        <span style={{ ...styles.badgePill, backgroundColor: '#fef3c7', color: '#b45309', marginTop: 4 }}>
-                          {ins.linkRequests.length} pending request(s)
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button style={styles.btnSmallBlue} onClick={() => setSelectedInstructor(ins)}>View Profile</button>
-                      <button style={ins.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleAccountActive(ins.id, 'instructor')}>
-                        {ins.isActive ? 'Deactivate' : 'Activate'}
-                      </button>
-                    </div>
+              <input style={styles.input} placeholder="Search by name, email or course..." value={instructorSearch} onChange={e => setInstructorSearch(e.target.value)} />
+              {filteredInstructors.map(ins => (
+                <div key={ins.id} style={{ ...styles.listRow, borderLeft: '4px solid #8b5cf6' }}>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{ins.firstName} {ins.lastName}</div>
+                    <div style={{ fontSize: 13, color: '#64748b' }}>{ins.email}</div>
+                    <div style={{ fontSize: 12, marginTop: 2 }}>Courses: {ins.linkedCourses.map(cid => getCourseById(cid)?.name).filter(Boolean).join(', ')}</div>
+                    {(ins.linkRequests || []).length > 0 && <span style={{ ...styles.badgePill, backgroundColor: '#fef3c7', color: '#b45309', marginTop: 4 }}>{ins.linkRequests.length} pending request(s)</span>}
                   </div>
-                ))
-              }
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button style={styles.btnSmallBlue} onClick={() => setSelectedInstructor(ins)}>View Profile</button>
+                    <button style={ins.isActive ? styles.btnSmallDanger : styles.btnSmallGreen} onClick={() => toggleAccountActive(ins.id, 'instructor')}>{ins.isActive ? 'Deactivate' : 'Activate'}</button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -1126,14 +982,11 @@ export default function AdminDashboard({ currentUser, onLogout }) {
         {activeTab === 'notifications' && (
           <div>
             <h1 style={styles.pageTitle}>Notifications</h1>
-            {notifications.length === 0 && <p style={{ color: '#64748b' }}>No notifications.</p>}
             {notifications.map(n => (
               <div key={n.id} style={{ ...styles.card, borderLeft: n.read ? '4px solid #cbd5e1' : '4px solid #6366f1', backgroundColor: n.read ? 'white' : '#eef2ff' }}>
                 <p style={{ fontWeight: n.read ? 'normal' : 600, marginBottom: 6 }}>{n.text}</p>
                 <p style={{ fontSize: 12, color: '#64748b', marginBottom: 10 }}>{n.date}</p>
-                <button style={styles.btnSmallBlue} onClick={() => toggleRead(n.id)}>
-                  {n.read ? 'Mark Unread' : 'Mark Read'}
-                </button>
+                <button style={styles.btnSmallBlue} onClick={() => toggleRead(n.id)}>{n.read ? 'Mark Unread' : 'Mark Read'}</button>
               </div>
             ))}
           </div>
@@ -1143,18 +996,8 @@ export default function AdminDashboard({ currentUser, onLogout }) {
         {activeTab === 'settings' && (
           <div>
             <h1 style={styles.pageTitle}>Settings</h1>
-            <div style={styles.card}>
-              <h3 style={styles.sectionTitle}>Account</h3>
-              <p><strong>Username:</strong> {currentAdmin?.username}</p>
-              <p><strong>Email:</strong> {currentAdmin?.email}</p>
-            </div>
-            <div style={styles.card}>
-              <h3 style={styles.sectionTitle}>Notifications</h3>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <input type="checkbox" checked={notificationsEnabled} onChange={() => setNotificationsEnabled(!notificationsEnabled)} style={{ width: 16, height: 16 }} />
-                <span>Enable notifications</span>
-              </label>
-            </div>
+            <div style={styles.card}><h3 style={styles.sectionTitle}>Account</h3><p><strong>Username:</strong> {currentAdmin?.username}</p><p><strong>Email:</strong> {currentAdmin?.email}</p></div>
+            <div style={styles.card}><h3 style={styles.sectionTitle}>Notifications</h3><label style={{ display: 'flex', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={notificationsEnabled} onChange={() => setNotificationsEnabled(!notificationsEnabled)} /> Enable notifications</label></div>
           </div>
         )}
 
